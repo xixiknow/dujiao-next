@@ -1,9 +1,10 @@
 <template>
-  <section class="terra-hero" @touchstart.passive="onBannerTouchStart" @touchend.passive="onBannerTouchEnd">
+  <section class="terra-hero" :class="{ panorama: !heroBanner }" @touchstart.passive="onBannerTouchStart" @touchend.passive="onBannerTouchEnd">
     <div aria-hidden="true" class="scene">
       <template v-if="!heroImage || heroImage === broken">
         <div class="far"></div>
         <div class="peak"></div>
+        <div v-if="!heroBanner" class="peak west"></div>
         <div class="mist"></div>
         <div class="near"></div>
         <svg class="flock" viewBox="0 0 120 55" fill="currentColor">
@@ -13,24 +14,15 @@
       <img v-else :src="heroImage" alt="" @error="broken = heroImage" />
     </div>
     <div class="terra-wrap intro">
-      <div class="series">{{ bannerTitle ? brandSiteName + ' × ' + t('terra.partner') : t('terra.collection') }}</div>
       <h1 v-if="bannerTitle" class="line-clamp-2">{{ bannerTitle }}</h1>
-      <h1 v-else class="brand">
-        <span>{{ brandSiteName }}</span>
-        <X :stroke-width="1.25" aria-hidden="true" />
-        <span>{{ t('terra.partner') }}</span>
-      </h1>
-      <p class="line-clamp-2">{{ getLocalizedText(heroBanner?.subtitle) || brandDescription || t('terra.subtitle') }}</p>
-      <div class="mt-6 flex flex-wrap items-center gap-5 text-sm">
+      <p v-if="bannerSubtitle" class="line-clamp-2">{{ bannerSubtitle }}</p>
+      <div class="flex flex-wrap items-center gap-5 text-sm" :class="{ 'mt-6': bannerTitle || bannerSubtitle }">
         <button type="button" class="flex items-center gap-3 rounded-md bg-primary px-5 py-3 font-medium text-primary-foreground hover:bg-primary-hover" @click="$emit('shop')">
           {{ t('terra.shop') }} <ArrowDown class="size-4" aria-hidden="true" />
         </button>
         <button v-if="heroLink" type="button" class="flex items-center gap-1" @click="goToHeroLink">
           {{ heroPrimaryButtonText }} <ArrowUpRight class="size-4" aria-hidden="true" />
         </button>
-        <RouterLink v-else-if="noticeEnabled" to="/notice" class="flex items-center gap-1">
-          {{ t('nav.notice') }} <ArrowUpRight class="size-4" aria-hidden="true" />
-        </RouterLink>
       </div>
       <div v-if="bannerCount > 1" class="absolute bottom-2 flex gap-1.5">
         <button v-for="(_, i) in banners" :key="i" type="button" class="py-3"
@@ -44,24 +36,21 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ArrowDown, ArrowUpRight, X } from 'lucide-vue-next'
+import { ArrowDown, ArrowUpRight } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useBannerCarousel } from '../../composables/useBannerCarousel'
-import { useFooterConfig } from '../../composables/useFooterConfig'
-import { useNavConfig } from '../../composables/useNavConfig'
 import { useLocalized } from '../../composables/useProduct'
 
 defineEmits<{ shop: [] }>()
 const { t } = useI18n()
 const { getLocalizedText } = useLocalized()
-const { brandSiteName, brandDescription } = useFooterConfig()
-const { noticeEnabled } = useNavConfig()
 const {
   banners, bannerCount, heroBanner, heroImage, heroLink, heroPrimaryButtonText, currentBannerIndex,
   loadBanners, selectHeroBanner, goToHeroLink, onBannerTouchStart, onBannerTouchEnd, stopHeroAutoPlay,
 } = useBannerCarousel()
 const broken = ref('')
 const bannerTitle = computed(() => getLocalizedText(heroBanner.value?.title))
+const bannerSubtitle = computed(() => getLocalizedText(heroBanner.value?.subtitle))
 let disposed = false
 onMounted(async () => {
   await loadBanners()
@@ -78,9 +67,16 @@ onUnmounted(() => {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #fafafa;
-  border-bottom: 1px solid var(--ui-border);
   --fog: .6;
+}
+.terra-hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 52% 0 0;
+  pointer-events: none;
+  background: var(--ui-bg-page);
+  mask-image: linear-gradient(transparent, #0001 18%, #0008 53%, #000e 82%, #000 99%);
 }
 .dark .terra-hero {
   background: linear-gradient(156deg, #202631 21%, #303946 77%, #535f6f);
@@ -132,26 +128,8 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: clamp(336px, 26.8vw, 438px);
-  padding-block: 50px;
-}
-.series {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: 12px/1.4 ui-monospace, Consolas, monospace;
-  letter-spacing: .12em;
-  color: var(--ui-text-secondary);
-  overflow-wrap: anywhere;
-}
-.series::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-left: 4px;
-  border-radius: 50%;
-  background: #149c7c;
-  box-shadow: 0 0 0 4px #149c7c1c;
+  min-height: clamp(306px, 23vw, 366px);
+  padding-block: 48px 36px;
 }
 h1 {
   margin: 19px 0 14px;
@@ -162,16 +140,38 @@ h1 {
   max-width: 59%;
   overflow-wrap: anywhere;
 }
-.brand { display: flex; flex-wrap: wrap; gap: .26em; align-items: center; }
-.brand svg { width: .86em; height: .86em; }
-.brand span:last-child { white-space: nowrap; }
 .intro p { color: var(--ui-text-secondary); max-width: 48%; font-size: clamp(15px, 1.12vw, 18px); }
 @media (max-width: 740px) {
-  .intro { min-height: clamp(310px, 82vw, 364px); justify-content: start; padding-block: 36px 82px; }
+  .terra-hero::after { inset-block-start: 66%; }
+  .intro { min-height: clamp(284px, 76vw, 334px); justify-content: start; padding-block: 32px 74px; }
   h1 { font-size: clamp(26px, 8.4vw, 44px); margin: 14px 0 10px; max-width: 100%; }
   .intro p { max-width: 100%; font-size: 13px; }
   .scene { inset: 18% -5% 0 -42%; mask-image: linear-gradient(164deg, transparent 29%, #0001 43%, #000 66%); }
   .scene div { inset: 2% 0 -4%; }
   .flock { top: 52%; left: 77%; width: 12%; }
+}
+
+/* 无轮播时，选购入口落在两侧山脊之间的留白处。 */
+.panorama .intro {
+  min-height: clamp(196px, 16vw, 288px);
+  padding-block: 0 18px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.panorama .scene { inset: 0; mask-image: none; }
+.panorama .scene div { inset: -18% 0 -35%; }
+.panorama .scene .west {
+  inset: 1% 32% -44% 0;
+  transform: scaleX(-1);
+  opacity: .72;
+  mask-image: linear-gradient(to right, transparent 23%, #000 80%);
+}
+.panorama .scene .mist { inset: 14% 0 -28%; }
+.panorama .flock { left: 43%; top: 24%; width: clamp(74px, 7vw, 120px); }
+.panorama::after { inset-block-start: 48%; }
+@media (max-width: 740px) {
+  .panorama .scene div { inset: -5% -7% -2% -24%; }
+  .panorama .scene .west { inset: 16% -10% -12% -8%; }
+  .panorama .flock { top: 18%; left: 36%; }
 }
 </style>
