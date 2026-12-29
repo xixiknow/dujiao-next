@@ -146,9 +146,11 @@ placeholder, which the server rewrites on startup. Consequences for admin code:
   and prefixing again yields `/admin/admin/...`
 
 **Storefront templates.** The customer frontend ships more than one look, selected by the
-`storefront_template` site setting (`classic`, `vault`). Template pages live in
+`storefront_template` site setting (`classic`, `vault`, `atelier`, `terra`). Template pages live in
 `src/templates/<name>/` and fall back to `src/views/` when a page has no template-specific
-version; see `src/templates/registry.ts`. Append `?template=vault` to preview one locally.
+version; see `src/templates/registry.ts`. Append `?template=terra` to preview the Stable AI
+storefront locally, or `?template=reset` to return to the configured storefront. Terra uses
+uploaded product photos when available and generates a stable landscape from the product ID otherwise.
 
 **i18n.** Both frontends and all API responses are localized — Simplified Chinese, Traditional
 Chinese, and English. Do not hard-code user-facing strings on either side.

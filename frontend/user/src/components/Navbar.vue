@@ -12,6 +12,7 @@
           :alt="brandSiteName"
           class="h-8 max-w-[180px] shrink-0 object-contain"
         />
+        <slot v-else name="fallback-logo" />
         <span class="theme-wordmark-text">{{ brandSiteName }}</span>
       </router-link>
 

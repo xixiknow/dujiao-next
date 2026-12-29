@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { productAPI, categoryAPI } from '../api'
 import { buildCategoryGroups, createCategoryMap, normalizeCategoryParentId, type PublicCategory } from '../utils/category'
@@ -123,7 +123,10 @@ export function useProductList(options: UseProductListOptions = {}) {
     return true
   }
 
+  // 切换分类或连续搜索时，旧请求不能覆盖更新的商品、分页和加载状态。
+  let latestRequest = 0
   const loadProducts = async () => {
+    const request = ++latestRequest
     loading.value = true
     resetListScrollSignal()
     const page = currentPage.value
@@ -142,6 +145,7 @@ export function useProductList(options: UseProductListOptions = {}) {
         params.search = keyword
       }
       const response = await productAPI.list(params)
+      if (request !== latestRequest) return
       products.value = response.data.data || []
       if (response.data.pagination) {
         totalPages.value = response.data.pagination.total_page || 0
@@ -159,8 +163,10 @@ export function useProductList(options: UseProductListOptions = {}) {
     } catch (error) {
       console.error('Failed to load products:', error)
     } finally {
-      loading.value = false
-      resolveListScrollSignal()
+      if (request === latestRequest) {
+        loading.value = false
+        resolveListScrollSignal()
+      }
     }
   }
 
@@ -306,11 +312,14 @@ export function useProductList(options: UseProductListOptions = {}) {
       searchQuery.value = keyword
     }
     currentPage.value = readPageFromQuery()
-    await loadProducts()
+    // 只跳过恢复 URL 触发的监听，首批商品返回前也允许用户筛选。
+    await nextTick()
     initializing = false
+    await loadProducts()
   }
 
   const cleanup = () => {
+    latestRequest++
     debouncedLoadProducts.cancel()
   }
 

@@ -70,8 +70,17 @@
                 class="w-[90px] h-[90px] md:w-[100px] md:h-[100px] rounded-xl md:rounded-2xl overflow-hidden shrink-0 border cursor-pointer"
                 @click="goToDetail"
               >
+                <component
+                  :is="cover"
+                  v-if="cover"
+                  :product-id="product.id"
+                  :title="productTitle"
+                  :category="getLocalizedText(product.category?.name)"
+                  :image="getFirstImageUrl(product.images)"
+                  class="h-full w-full"
+                />
                 <img
-                  v-if="productImage"
+                  v-else-if="productImage"
                   :src="productImage"
                   :alt="productTitle"
                   class="w-full h-full object-cover"
@@ -328,7 +337,8 @@
 
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, inject, watch, onBeforeUnmount } from 'vue'
+import { productCoverKey } from './product/productCover'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '../stores/app'
@@ -385,6 +395,7 @@ const quantity = ref(1)
 const purchaseWarning = ref('')
 
 const productTitle = computed(() => getLocalizedText(props.product?.title))
+const cover = inject(productCoverKey, null)
 const productDescription = computed(() => getLocalizedText(props.product?.description))
 
 const formatPromotionRule = (rule: any) => {

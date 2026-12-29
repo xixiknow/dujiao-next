@@ -103,6 +103,15 @@
       "manualDesc": "專人核驗快速交付"
     }
   },
+  "terra": {
+    "partner": "Stable AI",
+    "collection": "山海系列",
+    "subtitle": "山海系列聯名卡，為你的 AI 創作增添靈感。",
+    "shop": "選購商品",
+    "grid": "卡片檢視",
+    "list": "清單檢視",
+    "uncategorized": "未分類"
+  },
   "breadcrumb": {
     "label": "麵包屑導航",
     "back": "返回{name}"

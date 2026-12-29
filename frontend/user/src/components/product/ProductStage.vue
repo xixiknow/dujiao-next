@@ -12,6 +12,14 @@
         <img :src="currentImage" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-150 object-cover opacity-50 blur-3xl saturate-150" />
         <img :src="currentImage" :alt="productTitle" @error="failedImage = currentImage" class="stage-tile relative max-h-full min-h-[55%] max-w-full rounded-2xl object-contain" />
       </template>
+      <component
+        :is="cover"
+        v-else-if="cover"
+        :product-id="productId"
+        :title="productTitle"
+        :category="categoryName"
+        class="!absolute inset-0 h-full w-full"
+      />
       <span v-else class="select-none text-8xl font-black text-[hsl(var(--h)_55%_38%)] md:text-[160px] dark:text-[hsl(var(--h)_60%_76%)]" aria-hidden="true">
         {{ Array.from(productTitle.trim())[0] }}
       </span>
@@ -35,7 +43,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
+import { productCoverKey } from './productCover'
 import { placeholderHue } from '../../utils/image'
 
 const props = defineProps<{
@@ -43,7 +52,10 @@ const props = defineProps<{
   currentImage: string
   productTitle: string
   productId?: number | string
+  categoryName?: string
 }>()
+
+const cover = inject(productCoverKey, null)
 
 const emit = defineEmits<{
   'update:currentImage': [value: string]

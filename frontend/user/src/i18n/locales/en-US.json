@@ -103,6 +103,15 @@
       "manualDesc": "Verified & delivered promptly"
     }
   },
+  "terra": {
+    "partner": "Stable AI",
+    "collection": "Mountain & Sea",
+    "subtitle": "Discover the Mountain & Sea collection for your next AI project.",
+    "shop": "Shop collection",
+    "grid": "Grid view",
+    "list": "List view",
+    "uncategorized": "Uncategorized"
+  },
   "breadcrumb": {
     "label": "Breadcrumb",
     "back": "Back to {name}"
