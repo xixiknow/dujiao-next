@@ -17,6 +17,7 @@
         v-else-if="cover"
         :product-id="productId"
         :title="productTitle"
+        :category-id="categoryId"
         :category="categoryName"
         class="!absolute inset-0 h-full w-full"
       />
@@ -52,6 +53,7 @@ const props = defineProps<{
   currentImage: string
   productTitle: string
   productId?: number | string
+  categoryId?: number | string
   categoryName?: string
 }>()
 

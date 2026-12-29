@@ -35,6 +35,7 @@
             :current-image="currentImage"
             :product-title="getLocalizedText(product.title)"
             :product-id="product.id"
+            :category-id="product.category_id"
             :category-name="categoryName"
             @update:current-image="currentImage = $event"
           />

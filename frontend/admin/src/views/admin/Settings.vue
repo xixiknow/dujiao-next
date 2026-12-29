@@ -16,7 +16,9 @@ import { notifyError, notifySuccess } from '@/utils/notify'
 import { applySiteIcon } from '@/utils/favicon'
 import { getImageUrl } from '@/utils/image'
 import { orderEmailSceneKeys } from '@/utils/orderEmailTemplates'
+import { normalizeTerraPartner } from '@/utils/terraPartner'
 import MediaPicker from '@/components/admin/MediaPicker.vue'
+import SettingsTerraPartner from './components/SettingsTerraPartner.vue'
 import SettingsSMTPTab from './components/SettingsSMTPTab.vue'
 import SettingsCaptchaTab from './components/SettingsCaptchaTab.vue'
 import SettingsOrderEmailTemplateTab from './components/SettingsOrderEmailTemplateTab.vue'
@@ -221,6 +223,7 @@ const form = reactive({
   scripts: [] as SiteScriptItem[],
   footer_links: [] as FooterLinkItem[],
   storefront_template: 'classic' as 'classic' | 'vault' | 'atelier' | 'terra',
+  terra_partner: normalizeTerraPartner(null, t('admin.settings.partner.defaultName')),
   template_mode: 'card' as 'card' | 'list',
   default_theme: 'light' as 'light' | 'dark' | 'system',
 })
@@ -460,6 +463,7 @@ const fetchSettings = async () => {
       form.template_mode = rawTemplateMode === 'list' ? 'list' : 'card'
 
       const rawStorefrontTemplate = String(data.storefront_template || 'classic').trim()
+      form.terra_partner = normalizeTerraPartner(data.terra_partner, t('admin.settings.partner.defaultName'))
       form.storefront_template = rawStorefrontTemplate === 'vault' || rawStorefrontTemplate === 'atelier' || rawStorefrontTemplate === 'terra'
         ? rawStorefrontTemplate
         : 'classic'
@@ -629,6 +633,7 @@ const saveSiteSettings = async () => {
       scripts: form.scripts,
       footer_links: form.footer_links,
       storefront_template: form.storefront_template,
+      terra_partner: normalizeTerraPartner(form.terra_partner, t('admin.settings.partner.defaultName')),
       template_mode: form.template_mode,
       default_theme: form.default_theme,
     },
@@ -1265,6 +1270,11 @@ onMounted(() => {
           </RadioGroup>
         </div>
       </div>
+
+      <SettingsTerraPartner
+        v-if="currentTab === 'template' && form.storefront_template === 'terra'"
+        :config="form.terra_partner"
+      />
 
       <!-- Default theme: system / light / dark -->
       <div class="rounded-xl border border-border bg-card">

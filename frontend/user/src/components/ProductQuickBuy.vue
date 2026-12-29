@@ -75,6 +75,7 @@
                   v-if="cover"
                   :product-id="product.id"
                   :title="productTitle"
+                  :category-id="product.category_id"
                   :category="getLocalizedText(product.category?.name)"
                   :image="getFirstImageUrl(product.images)"
                   class="h-full w-full"

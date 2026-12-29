@@ -1,7 +1,7 @@
 <template>
   <article class="item" :class="{ row }">
     <TerraCover
-      :product-id="product.id" :title="title" :category="category"
+      :product-id="product.id" :title="title" :category="category" :category-id="product.category_id"
       :image="getFirstImageUrl(product.images)" class="cover rounded-lg"
     />
     <div class="info min-w-0">
